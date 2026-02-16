@@ -1,0 +1,321 @@
+<template>
+    
+    <template if:true={showMessage}>
+        <div class={toastClass}>
+            {toastMessage}
+        </div>
+    </template>
+
+        <lightning-card>
+
+            <template if:true={isLoading}>
+                <div class="spinner-overlay">
+                    <lightning-spinner
+                        alternative-text="Processing"
+                        size="medium">
+                    </lightning-spinner>
+                </div>
+            </template>
+
+
+            <!-- Custom Header -->
+            <div class="custom-header slds-grid slds-grid_align-spread slds-p-around_medium slds-border_bottom">
+                
+                <!-- Left Side -->
+                <h1 class="header-title">
+                    Ticket Details
+                </h1>
+
+                <!-- Right Side Buttons -->
+                <div class="slds-grid slds-grid_vertical-align-center">
+
+                    <button class="slds-button slds-button_neutral slds-m-right_small"
+                            data-id={ticket.Id}
+                            data-action="comment"
+                            onclick={handleActionClick}>
+                        Add Comment
+                    </button>
+
+                    <lightning-button
+                        label="Re-Assign Ticket"
+                        variant="brand"
+                        onclick={openAssignModal}>
+                    </lightning-button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Tabs -->
+            <lightning-tabset variant="modern-tabs">
+
+                <!-- TAB 1 -->
+                <lightning-tab label="Ticket Details">
+
+
+                    <template if:true={ticket}>
+
+                        <div class="form-wrapper slds-grid slds-wrap">
+
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <lightning-input
+                                    label="Ticket Name"
+                                    value={ticket.Name}
+                                    disabled>
+                                </lightning-input>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <lightning-combobox
+                                    label="Status"
+                                    value={ticket.Status__c}
+                                    options={statusOptions}
+                                    data-field="Status__c"
+                                    onchange={handleChange}>
+                                </lightning-combobox>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <lightning-input
+                                    label="Assigned To"
+                                    value={ticket.Assigned_To__c}
+                                    disabled>
+                                </lightning-input>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <lightning-input
+                                    label="Assigned By"
+                                    value={ticket.Assigned_By__c}
+                                    disabled>
+                                </lightning-input>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <lightning-input
+                                    label="Re-Assigned By"
+                                    value={ticket.Re_Assigned_To__c}
+                                    disabled>
+                                </lightning-input>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <lightning-input
+                                    label="Actual Completion Date"
+                                    value={ticket.Actual_Completion_Date__c}
+                                    disabled>
+                                </lightning-input>
+                            </div>
+
+
+
+                            <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                                <lightning-textarea
+                                    label="Subject"
+                                    value={ticket.Task_Description__c}
+                                    data-field="Task_Description__c"
+                                    disabled
+                                    onchange={handleChange}>
+                                </lightning-textarea>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                                <lightning-textarea
+                                    label="Description"
+                                    value={ticket.Creative_Other_Brief__c}
+                                    data-field="Creative_Other_Brief__c"
+                                    disabled
+                                    onchange={handleChange}>
+                                </lightning-textarea>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <lightning-input
+                                    type="date"
+                                    label="Start Date"
+                                    value={ticket.Task_Start_Date__c}
+                                disabled>
+                                </lightning-input>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <lightning-input
+                                    type="date"
+                                    label="Deadline"
+                                    value={ticket.Deadline__c}
+                                    data-field="Deadline__c"
+                                    disabled
+                                    onchange={handleChange}>
+                                </lightning-input>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                                <lightning-textarea
+                                    label="Notes/Remarks"
+                                    value={ticket.NOTES_REMARKS__c}
+                                    data-field="NOTES_REMARKS__c"
+                                    onchange={handleChange}>
+                                </lightning-textarea>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-1 save-btn-wrapper">
+                                <lightning-button
+                                    label="Save"
+                                    variant="brand"
+                                    onclick={saveTicket}>
+                                </lightning-button>
+                            </div>
+
+                        </div>
+                    </template>
+                </lightning-tab>        
+
+                <!-- TAB 2 -->
+                <lightning-tab label="Related">
+
+                   <div class="timeline-wrapper">
+
+                        <template if:true={historyRecords.length}>
+                            <template for:each={historyRecords} for:item="item">
+
+                                <div key={item.id} class="timeline-item">
+
+                                    <div class="timeline-dot"></div>
+
+                                    <div class="timeline-content">
+
+                                        <div class="timeline-header">
+                                            <strong>{item.field} changed</strong>
+                                        </div>
+
+                                        <div class="timeline-values">
+                                            <span class="old-value">{item.oldValue}</span>
+                                            <span class="arrow">→</span>
+                                            <span class="new-value">{item.newValue}</span>
+                                        </div>
+
+                                        <div class="timeline-meta">
+                                            by {item.changedBy} · {item.changedOn}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </template>
+                        </template>
+
+                        <template if:false={historyRecords.length}>
+                            <div class="no-history">
+                                No history available
+                            </div>
+                        </template>
+
+                    </div>
+
+
+                </lightning-tab>
+
+            </lightning-tabset>
+        </lightning-card>
+
+        <template if:true={showAssignModal}>
+            <section role="dialog" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium">
+                            Assign Ticket
+                        </h2>
+                    </header>
+
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <lightning-input
+                            type="email"
+                            label="Email"
+                            value={assignEmail}
+                            onchange={handleAssignChange}
+                            data-field="assignEmail"
+                            required>
+                        </lightning-input>
+
+                        <lightning-textarea
+                            label="Comment"
+                            value={assignComment}
+                            onchange={handleAssignChange}
+                            data-field="assignComment"
+                            required>
+                        </lightning-textarea>
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <lightning-button
+                            label="Cancel"
+                            variant="neutral"
+                            onclick={closeAssignModal}>
+                        </lightning-button>
+
+                        <lightning-button
+                            label="Assign"
+                            variant="brand"
+                            onclick={handleAssign}
+                            disabled={isAssigning}
+                            class="slds-m-left_small">
+                        </lightning-button>
+                    </footer>
+
+                </div>
+            </section>
+
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- ================= COMMENT MODAL ================= -->
+        <template if:true={activeCommentTicketId}>
+            <section role="dialog"
+                    tabindex="-1"
+                    aria-modal="true"
+                    class="slds-modal slds-fade-in-open">
+
+                <div class="slds-modal__container">
+
+                    <!-- Header -->
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium">
+                            Add Comment
+                        </h2>
+                    </header>
+
+                    <!-- Body -->
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <lightning-textarea
+                            label="Comment"
+                            value={commentText}
+                            onchange={handleCommentChange}>
+                        </lightning-textarea>
+                    </div>
+
+                    <!-- Footer -->
+                    <footer class="slds-modal__footer">
+                        <button class="slds-button slds-button_neutral"
+                                onclick={handleCancelComment}>
+                            Cancel
+                        </button>
+
+                        <button class="slds-button slds-button_brand slds-m-left_small"
+                                onclick={handleAddComment}
+                                disabled={isSaving}>
+                            Save
+                        </button>
+                    </footer>
+
+                </div>
+            </section>
+
+            <!-- Backdrop -->
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+
+</template>
